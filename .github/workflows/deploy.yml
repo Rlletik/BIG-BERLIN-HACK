@@ -32,8 +32,12 @@ jobs:
       - name: Build static site
         run: node scripts/build-static.cjs "$RUNNER_TEMP/arbio-deploy"
 
-      - name: Synchronize bucket with repository
+      - name: Upload assets before pages
         run: |
           aws s3 sync "$RUNNER_TEMP/arbio-deploy/" "s3://$BUCKET/" \
             --endpoint-url https://storage.yandexcloud.net \
-            --delete
+            --exclude 'index.html' --exclude 'guest/index.html'
+          aws s3 cp "$RUNNER_TEMP/arbio-deploy/guest/index.html" "s3://$BUCKET/guest/index.html" \
+            --endpoint-url https://storage.yandexcloud.net --content-type 'text/html; charset=utf-8' --cache-control 'no-cache'
+          aws s3 cp "$RUNNER_TEMP/arbio-deploy/index.html" "s3://$BUCKET/index.html" \
+            --endpoint-url https://storage.yandexcloud.net --content-type 'text/html; charset=utf-8' --cache-control 'no-cache'

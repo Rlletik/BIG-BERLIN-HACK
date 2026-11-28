@@ -1,13 +1,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
+const root = path.join(__dirname, '..');
 const output = process.argv[2];
 if (!output) throw new Error('Provide an output directory');
-fs.mkdirSync(output, { recursive: true });
-for (const name of ['index.html', 'dashboard.css', 'dashboard.js', 'maplibre-gl.css', 'maplibre-gl.mjs']) {
-  fs.copyFileSync(path.join(__dirname, '..', 'dashboard', name), path.join(output, name));
-}
-const guestDir = path.join(output, 'guest');
-fs.mkdirSync(guestDir, { recursive: true });
-for (const name of ['app.js', 'styles.css']) fs.copyFileSync(path.join(__dirname, '..', 'guest', name), path.join(guestDir, name));
-const guest = fs.readFileSync(path.join(__dirname, '..', 'guest', 'index.html'), 'utf8');
-fs.writeFileSync(path.join(guestDir, 'index.html'), guest.replace('<head>', '<head><script>window.ARBIO_STATIC = true;</script>'));
+const sources = ['dashboard/index.html', 'dashboard/dashboard.css', 'dashboard/dashboard.js', 'dashboard/maplibre-gl.css', 'dashboard/maplibre-gl.mjs', 'guest/index.html', 'guest/app.js', 'guest/styles.css'];
+const hash = crypto.createHash('sha256');
+for (const source of sources) hash.update(fs.readFileSync(path.join(root, source)));
+const version = hash.digest('hex').slice(0, 16);
+const versionPaths = (content, paths) => paths.reduce((text, asset) => text.split(asset).join(`${asset}?v=${version}`), content);
+fs.mkdirSync(path.join(output, 'guest'), { recursive: true });
+for (const name of ['dashboard.css', 'maplibre-gl.css', 'maplibre-gl.mjs']) fs.copyFileSync(path.join(root, 'dashboard', name), path.join(output, name));
+for (const name of ['app.js', 'styles.css']) fs.copyFileSync(path.join(root, 'guest', name), path.join(output, 'guest', name));
+const dashboard = fs.readFileSync(path.join(root, 'dashboard/index.html'), 'utf8');
+fs.writeFileSync(path.join(output, 'index.html'), versionPaths(dashboard, ['/dashboard.css', '/dashboard.js', '/maplibre-gl.css']));
+const dashboardScript = fs.readFileSync(path.join(root, 'dashboard/dashboard.js'), 'utf8');
+fs.writeFileSync(path.join(output, 'dashboard.js'), versionPaths(dashboardScript, ['/maplibre-gl.mjs']));
+const guest = fs.readFileSync(path.join(root, 'guest/index.html'), 'utf8').replace('<head>', '<head><script>window.ARBIO_STATIC = true;</script>');
+fs.writeFileSync(path.join(output, 'guest/index.html'), versionPaths(guest, ['/guest/app.js', '/guest/styles.css']));
