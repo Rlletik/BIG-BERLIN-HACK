@@ -29,10 +29,8 @@ jobs:
           test -n "$AWS_ACCESS_KEY_ID" || (echo 'Missing YC_STORAGE_ACCESS_KEY_ID'; exit 1)
           test -n "$AWS_SECRET_ACCESS_KEY" || (echo 'Missing YC_STORAGE_SECRET_ACCESS_KEY'; exit 1)
 
-      - name: Prepare repository snapshot
-        run: |
-          mkdir -p "$RUNNER_TEMP/arbio-deploy"
-          rsync -a --exclude='/.git' ./ "$RUNNER_TEMP/arbio-deploy/"
+      - name: Build static site
+        run: node scripts/build-static.cjs "$RUNNER_TEMP/arbio-deploy"
 
       - name: Synchronize bucket with repository
         run: |

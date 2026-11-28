@@ -4,7 +4,7 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'
 let map, markers = [], lastData, selectedId, mapReady = false;
 
 async function loadLogo() {
-  try { const html = await (await fetch('/guest')).text(); const doc = new DOMParser().parseFromString(html, 'text/html'); $('logo').src = doc.querySelector('.brandmark').src; } catch { $('logo').alt = 'Arbio'; }
+  try { const html = await (await fetch('/guest/')).text(); const doc = new DOMParser().parseFromString(html, 'text/html'); $('logo').src = doc.querySelector('.brandmark').src; } catch { $('logo').alt = 'Arbio'; }
 }
 function coordinates(raw) {
   const options = [raw?.coordinates, raw?.location?.coordinates, raw?.address?.coordinates, raw?.profile?.coordinates, raw?.profile?.location?.coordinates, raw?.geo, raw?.location, raw?.address, raw?.profile?.address, raw];

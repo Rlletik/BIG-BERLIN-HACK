@@ -9,7 +9,7 @@ const faq = [
 ];
 
 function escapeHTML(value) { return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function navigate(path, replace = false) { history[replace ? 'replaceState' : 'pushState']({}, '', path); render(); window.scrollTo(0, 0); }
+function navigate(path, replace = false) { const destination = window.ARBIO_STATIC ? `#${path}` : path; history[replace ? 'replaceState' : 'pushState']({}, '', destination); render(); window.scrollTo(0, 0); }
 function base() { return `/reservation/${apartment.bookingId}`; }
 function shell(title, subtitle, body, eyebrow = 'YOUR STAY') {
   return `<div class="panel"><button class="back" data-nav="${base()}">← Back to your stay</button><br><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p class="lead">${subtitle}</p>${body}</div>`;
@@ -21,8 +21,10 @@ function reservation() {
   return `<span class="eyebrow">YOUR RESERVATION</span><div class="intro"><h1>Make yourself<br>at home.</h1><p class="muted">Everything you need for your stay, all in one place.</p></div><section class="stay-hero" aria-label="Reservation details"><div class="property"><span>SAMPLE APARTMENT · BERLIN</span></div><div class="stay-details"><div><span class="label">YOUR APARTMENT</span><h2>${apartment.property}</h2><p class="muted" style="margin-top:10px">${apartment.address}</p></div><div class="dates"><div><span class="label">CHECK-IN</span><span class="date">${apartment.checkIn}</span><p class="notice">From 3:00 PM</p></div><div><span class="label">CHECK-OUT</span><span class="date">${apartment.checkOut}</span><p class="notice">By 11:00 AM</p></div></div></div></section><div class="section-head"><div><span class="label">HERE FOR YOU</span><h2>Everything for your stay.</h2></div></div><div class="cards"><button class="card" data-view="access"><span class="card-icon">⌁</span><h3>Access & directions</h3><p>Find your apartment and learn how to get in.</p><span class="arrow">↗</span></button><button class="card" data-view="faq"><span class="card-icon">?</span><h3>Frequently asked questions</h3><p>Find answers about your stay.</p><span class="arrow">↗</span></button><button class="card" data-view="issue"><span class="card-icon">✳</span><h3>Report a problem</h3><p>Tell us what’s not working as expected.</p><span class="arrow">↗</span></button></div><p class="notice">This is a local prototype using sample reservation data.</p>`;
 }
 function render() {
-  const pathname = decodeURIComponent(location.pathname).replace(/\/$/, '') || '/';
-  const params = new URLSearchParams(location.search);
+  const route = window.ARBIO_STATIC ? (location.hash.slice(1) || '/guest') : `${location.pathname}${location.search}`;
+  const url = new URL(route, location.origin);
+  const pathname = decodeURIComponent(url.pathname).replace(/\/$/, '') || '/';
+  const params = url.searchParams;
   if (pathname === `/reservation/${apartment.id}`) return navigate(base(), true);
   if (pathname === '/' || pathname === '/guest') app.innerHTML = home();
   else if (pathname === `/reservation/${noBookingId}`) app.innerHTML = `<div class="panel"><span class="eyebrow">RESERVATION</span><h1 style="margin:24px 0">No active reservation.</h1><p class="lead">There is no active reservation for this apartment in the demo. If you believe this is a mistake, please contact your host.</p><a class="button secondary" href="/" data-nav="/">Back to demo</a></div>`;
@@ -41,4 +43,5 @@ document.addEventListener('input', event => { if (event.target.id === 'descripti
 theme.addEventListener('click', () => { document.documentElement.classList.toggle('dark'); localStorage.setItem('arbio-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light'); });
 if (localStorage.getItem('arbio-theme') === 'dark') document.documentElement.classList.add('dark');
 window.addEventListener('popstate', render);
+if (window.ARBIO_STATIC) window.addEventListener('hashchange', render);
 render();

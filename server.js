@@ -7,7 +7,7 @@ const dashboardRoot = path.join(__dirname, 'dashboard');
 const projectUrl = process.env.SUPABASE_URL || 'https://hvrboshfauudrdhuewic.supabase.co';
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_HRaOjXBMLm7j1lM3Ce_D8Q_t8iuK-qU';
 const tables = { locations: 'id,name,type,parent_id,raw_data', units: 'id,name,location_id', cases: 'id,title,priority,status,location_id,updated_at', case_units: 'case_id,unit_id' };
-const files = { '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
+const files = { '/guest/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/guest/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   if (pathname === '/api/overview') {
@@ -37,7 +37,7 @@ const server = http.createServer(async (req, res) => {
   }
   const dashboardFiles = { '/': ['index.html', 'text/html; charset=utf-8'], '/dashboard.js': ['dashboard.js', 'text/javascript; charset=utf-8'], '/dashboard.css': ['dashboard.css', 'text/css; charset=utf-8'], '/maplibre-gl.mjs': ['maplibre-gl.mjs', 'text/javascript; charset=utf-8'], '/maplibre-gl.css': ['maplibre-gl.css', 'text/css; charset=utf-8'] };
   const isDashboard = Boolean(dashboardFiles[pathname]);
-  const entry = dashboardFiles[pathname] || files[pathname] || (pathname === '/guest' || /^\/reservation\/[^/]+\/?$/.test(pathname) ? ['index.html', 'text/html; charset=utf-8'] : null);
+  const entry = dashboardFiles[pathname] || files[pathname] || ((pathname === '/guest' || pathname === '/guest/') || /^\/reservation\/[^/]+\/?$/.test(pathname) ? ['index.html', 'text/html; charset=utf-8'] : null);
   if (!entry) { res.writeHead(404); return res.end('Not found'); }
   res.writeHead(200, { 'Content-Type': entry[1], 'Cache-Control': 'no-store' });
   fs.createReadStream(path.join(isDashboard ? dashboardRoot : root, entry[0])).pipe(res);
