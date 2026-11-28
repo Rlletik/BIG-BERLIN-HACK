@@ -1,0 +1,41 @@
+name: Deploy Arbio to Yandex Object Storage
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arbio-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      BUCKET: ${{ vars.YC_STORAGE_BUCKET }}
+      AWS_DEFAULT_REGION: ru-central1
+      AWS_ACCESS_KEY_ID: ${{ secrets.YC_STORAGE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_STORAGE_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate deployment settings
+        run: |
+          test -n "$BUCKET" || (echo 'Missing YC_STORAGE_BUCKET'; exit 1)
+          test -n "$AWS_ACCESS_KEY_ID" || (echo 'Missing YC_STORAGE_ACCESS_KEY_ID'; exit 1)
+          test -n "$AWS_SECRET_ACCESS_KEY" || (echo 'Missing YC_STORAGE_SECRET_ACCESS_KEY'; exit 1)
+
+      - name: Prepare repository snapshot
+        run: |
+          mkdir -p "$RUNNER_TEMP/arbio-deploy"
+          rsync -a --exclude='/.git' ./ "$RUNNER_TEMP/arbio-deploy/"
+
+      - name: Synchronize bucket with repository
+        run: |
+          aws s3 sync "$RUNNER_TEMP/arbio-deploy/" "s3://$BUCKET/" \
+            --endpoint-url https://storage.yandexcloud.net \
+            --delete
