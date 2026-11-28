@@ -57,7 +57,10 @@ function draw(data) {
 }
 async function refresh() {
   try {
-    const response = await fetch('/api/overview', {cache:'no-store'}); const data = await response.json();
+    const key = 'sb_publishable_HRaOjXBMLm7j1lM3Ce_D8Q_t8iuK-qU';
+    const endpoint = window.ARBIO_STATIC ? 'https://hvrboshfauudrdhuewic.supabase.co/rest/v1/rpc/arbio_dashboard_overview' : '/api/overview';
+    const options = window.ARBIO_STATIC ? {method:'POST', headers:{apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json'}, body:'{}', cache:'no-store'} : {cache:'no-store'};
+    const response = await fetch(endpoint, options); const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not load data');
     lastData = data; draw(data); $('connection').innerHTML='<i class="dot lime"></i> CONNECTED'; $('updated').textContent=`Updated ${new Date(data.fetched_at).toLocaleTimeString()}`;
   } catch(error) {

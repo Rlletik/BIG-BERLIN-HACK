@@ -12,7 +12,7 @@ const versionPaths = (content, paths) => paths.reduce((text, asset) => text.spli
 fs.mkdirSync(path.join(output, 'guest'), { recursive: true });
 for (const name of ['dashboard.css', 'maplibre-gl.css', 'maplibre-gl.mjs']) fs.copyFileSync(path.join(root, 'dashboard', name), path.join(output, name));
 for (const name of ['app.js', 'styles.css']) fs.copyFileSync(path.join(root, 'guest', name), path.join(output, 'guest', name));
-const dashboard = fs.readFileSync(path.join(root, 'dashboard/index.html'), 'utf8');
+const dashboard = fs.readFileSync(path.join(root, 'dashboard/index.html'), 'utf8').replace('<head>', '<head><script>window.ARBIO_STATIC = true;</script>');
 fs.writeFileSync(path.join(output, 'index.html'), versionPaths(dashboard, ['/dashboard.css', '/dashboard.js', '/maplibre-gl.css']));
 const dashboardScript = fs.readFileSync(path.join(root, 'dashboard/dashboard.js'), 'utf8');
 fs.writeFileSync(path.join(output, 'dashboard.js'), versionPaths(dashboardScript, ['/maplibre-gl.mjs']));
