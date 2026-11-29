@@ -51,6 +51,10 @@ async function handleGuest(req, res, pathname) {
 const files = { '/guest/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/guest/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if (pathname === '/ontology' || pathname === '/ontology/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return fs.createReadStream(path.join(__dirname, 'ontology', 'index.html')).pipe(res);
+  }
   if (await handleGuest(req, res, pathname)) return;
   if (pathname === '/api/overview') {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

@@ -30,7 +30,10 @@ jobs:
           test -n "$AWS_SECRET_ACCESS_KEY" || (echo 'Missing YC_STORAGE_SECRET_ACCESS_KEY'; exit 1)
 
       - name: Build static site
-        run: node scripts/build-static.cjs "$RUNNER_TEMP/arbio-deploy"
+        run: |
+          node scripts/build-static.cjs "$RUNNER_TEMP/arbio-deploy"
+          mkdir -p "$RUNNER_TEMP/arbio-deploy/ontology"
+          cp ontology/index.html "$RUNNER_TEMP/arbio-deploy/ontology/index.html"
 
       - name: Upload assets before pages
         run: |
@@ -38,6 +41,8 @@ jobs:
             --endpoint-url https://storage.yandexcloud.net \
             --exclude 'index.html' --exclude 'guest/index.html'
           aws s3 cp "$RUNNER_TEMP/arbio-deploy/guest/index.html" "s3://$BUCKET/guest/index.html" \
+            --endpoint-url https://storage.yandexcloud.net --content-type 'text/html; charset=utf-8' --cache-control 'no-cache'
+          aws s3 cp "$RUNNER_TEMP/arbio-deploy/ontology/index.html" "s3://$BUCKET/ontology/index.html" \
             --endpoint-url https://storage.yandexcloud.net --content-type 'text/html; charset=utf-8' --cache-control 'no-cache'
           aws s3 cp "$RUNNER_TEMP/arbio-deploy/index.html" "s3://$BUCKET/index.html" \
             --endpoint-url https://storage.yandexcloud.net --content-type 'text/html; charset=utf-8' --cache-control 'no-cache'
